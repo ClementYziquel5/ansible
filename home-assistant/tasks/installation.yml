@@ -1,0 +1,71 @@
+# This file is part of the Home Assistant role.
+#
+# Copyright (c) 2015-2020 Fabian Affolter <fabian@affolter-engineering.ch>
+#
+# Licensed under Apache 2.0. All rights reserved.
+#
+---
+- name: Ensure Home Assistant virtualenv exists
+  ansible.builtin.pip:
+    name: []
+    virtualenv: "{{ ha_conf_dir }}"
+    virtualenv_python: python3
+  become: true
+  become_user: "{{ ha_user }}"
+
+- name: Install required python modules (pre-install)
+  ansible.builtin.pip:
+    name: "{{ item }}"
+    extra_args: "--upgrade"
+    virtualenv: "{{ ha_conf_dir }}"
+  with_items:
+    - colorlog
+  become_user: "{{ ha_user }}"
+  become: true
+
+- name: Install defined version of Home Assistant
+  ansible.builtin.pip:
+    name: homeassistant
+    version: "{{ ha_version }}"
+    virtualenv: "{{ ha_conf_dir }}"
+  when: ha_version is defined
+  become_user: "{{ ha_user }}"
+  become: true
+  notify: restart home-assistant
+
+- name: Install latest version of Home Assistant
+  ansible.builtin.pip:
+    name: homeassistant
+    extra_args: "--upgrade"
+    virtualenv: "{{ ha_conf_dir }}"
+  when: ha_version is undefined
+  become_user: "{{ ha_user }}"
+  become: true
+  notify: restart home-assistant
+
+- name: Create systemd service file for Home Assistant
+  ansible.builtin.template:
+    src: home-assistant.service.j2
+    dest: "/etc/systemd/system/home-assistant.service"
+    owner: root
+    group: root
+    mode: '0644'
+  notify: restart home-assistant
+  become: true
+
+- name: Start and enable home-assistant service
+  ansible.builtin.systemd:
+    name: home-assistant
+    daemon_reload: true
+    enabled: true
+    state: started
+  become: true
+
+- name: Give ha_user permissions to restart home-assistant service
+  ansible.builtin.copy:
+    dest: /etc/sudoers.d/home-assistant
+    content: "{{ ha_user }} ALL= NOPASSWD: /bin/systemctl restart home-assistant.service\n"
+    owner: root
+    group: root
+    mode: '0440'
+  become: true

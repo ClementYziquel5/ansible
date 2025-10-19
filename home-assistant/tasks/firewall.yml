@@ -1,0 +1,25 @@
+# This file is part of the Home Assistant role.
+#
+# Copyright (c) 2015-2020 Fabian Affolter <fabian@affolter-engineering.ch>
+#
+# Licensed under Apache 2.0. All rights reserved.
+#
+---
+- name: Start FW
+  ansible.builtin.service:
+    name: firewalld
+    state: started
+
+- name: Open port for home assistant
+  firewalld:
+    port: "{{ ha_port }}/tcp"
+    permanent: true
+    state: enabled
+    immediate: true
+
+- name: Open port for mqtt
+  firewalld:
+    port: 1883/tcp
+    permanent: true
+    state: enabled
+    immediate: true

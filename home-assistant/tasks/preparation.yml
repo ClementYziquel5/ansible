@@ -1,0 +1,73 @@
+# This file is part of the Home Assistant role.
+#
+# Copyright (c) 2015-2020 Fabian Affolter <fabian@affolter-engineering.ch>
+#
+# Licensed under Apache 2.0. All rights reserved.
+#
+---
+- name: Create user
+  ansible.builtin.user:
+    name: "{{ ha_user }}"
+    comment: "Home Assistant"
+    system: true
+    shell: "/sbin/nologin"
+
+- name: Create directory
+  ansible.builtin.file:
+    path: "{{ ha_conf_dir }}"
+    state: directory
+    mode: '02775'
+    owner: "{{ ha_user }}"
+    group: "{{ ha_user }}"
+
+- name: Ensure Home Assistant virtualenv directory is owned by ha_user
+  ansible.builtin.file:
+    path: "{{ ha_conf_dir }}"
+    state: directory
+    recurse: true
+    owner: "{{ ha_user }}"
+    group: "{{ ha_user }}"
+    mode: '02775'
+
+- name: Install commonly-named packages
+  ansible.builtin.package:
+    name: "{{ item }}"
+    state: present
+  with_items:
+    - python3
+    - python3-pip
+    - gcc
+
+- name: Install fedora-specific packages
+  ansible.builtin.package:
+    name: "{{ item }}"
+    state: present
+  with_items:
+    - python-firewall
+    - python3-devel
+    - redhat-rpm-config
+    - python2
+    - python2-dnf
+    - libselinux-python
+    - firewalld
+    - which
+  when: ansible_distribution == "Fedora"
+
+- name: Install debian-specific packages
+  ansible.builtin.package:
+    name: "{{ item }}"
+    state: present
+  with_items:
+    - python3-dev
+  when: ansible_distribution == "Debian"
+
+- name: Install debian-required pip packages
+  ansible.builtin.pip:
+    name: "{{ item }}"
+    state: present
+    virtualenv: "{{ ha_conf_dir }}"
+  with_items:
+    - appdirs
+    - packaging
+    - python-dateutil
+  when: ansible_distribution == "Debian"

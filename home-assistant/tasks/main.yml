@@ -1,0 +1,23 @@
+# This file is part of the Home Assistant role.
+#
+# Copyright (c) 2015-2020 Fabian Affolter <fabian@affolter-engineering.ch>
+#
+# Licensed under Apache 2.0. All rights reserved.
+#
+---
+- name: Preparation
+  ansible.builtin.include_tasks: preparation.yml
+
+- name: Manage MOTD
+  ansible.builtin.include_tasks: motd.yml
+  when: motd_modification | default(false)
+
+- name: Installation
+  ansible.builtin.include_tasks: installation.yml
+
+- name: Install as service
+  ansible.builtin.include_tasks: systemd.yml
+
+- name: Manage FW
+  ansible.builtin.include_tasks: firewall.yml
+  when: ansible_distribution == "Fedora"

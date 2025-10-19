@@ -1,0 +1,11 @@
+---
+- name: Copy configuration files
+  ansible.builtin.template:
+    src: "configuration.yaml.j2"
+    dest: "{{ ha_conf_dir }}/configuration.yaml"
+    owner: "{{ ha_user }}"
+    group: "{{ ha_user }}"
+    mode: '0644'
+  notify: restart home-assistant
+  become: true
+  become_user: "{{ ha_user }}"

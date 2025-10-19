@@ -1,0 +1,38 @@
+# Loads default set of integrations. Do not remove.
+default_config:
+
+# Load frontend themes from the themes folder
+frontend:
+  themes: !include_dir_merge_named {{ ha_themes_dir | default('themes') }}
+
+# Text to speech
+{% if ha_tts_platform is defined %}
+tts:
+  - platform: {{ ha_tts_platform }}
+{% else %}
+tts:
+  - platform: google_translate
+{% endif %}
+
+automation: !include automations.yaml
+script: !include scripts.yaml
+scene: !include scenes.yaml
+
+rest_command:
+  switch_on_lampe_salon:
+    url: "http://{{ lampe_salon_ip }}/off"
+    method: get
+  switch_off_lampe_salon:
+    url: "http://{{ lampe_salon_ip }}/on"
+    method: get
+  switch_invert_lampe_salon:
+    url: "http://{{ lampe_salon_ip }}/change"
+    method: get
+
+template:
+  - switch:
+      - name: "Lampe salon"
+        turn_on:
+          action: rest_command.switch_on_lampe_salon
+        turn_off:
+          action: rest_command.switch_off_lampe_salon

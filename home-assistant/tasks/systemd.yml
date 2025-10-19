@@ -1,0 +1,21 @@
+# This file is part of the Home Assistant role.
+#
+# Copyright (c) 2015-2020 Fabian Affolter <fabian@affolter-engineering.ch>
+#
+# Licensed under Apache 2.0. All rights reserved.
+#
+---
+- name: Install fedora systemd unit file
+  ansible.builtin.template:
+    src: home-assistant.service.j2
+    dest: "/etc/systemd/system/home-assistant.service"
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Start home assistant
+  ansible.builtin.systemd:
+    name: home-assistant
+    daemon_reload: true
+    enabled: true
+    state: started
